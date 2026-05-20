@@ -515,4 +515,3 @@ static inline int isNumber(char *string) {
 static inline void printHexToFile(FILE *outFilePtr, int word) {
   fprintf(outFilePtr, "0x%08X\n", word);
 }
-
