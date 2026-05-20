@@ -1,0 +1,20 @@
+*.o
+*.obj
+*.exe
+*.dSYM/
+*.diff
+*.sdiff
+
+# Generated EECS 370 project outputs
+*.mc
+*.out
+
+# Keep official expected outputs
+!*correct
+!starters/**/*.mc
+!starters/**/*.obj
+!work/2a/*.obj.correct
+!work/2l/*.obj.correct
+!work/2l/*.mc.correct
+
+.DS_Store
