@@ -420,36 +420,6 @@ static void checkForBlankLinesInCode(FILE *inFilePtr) {
  * correctly.
  */
 
-// Exits 2 if file contains a non-.fill instruction after the first .fill
-// directive. Note calling this function rewinds inFilePtr.
-static void checkForInstructionsAfterFill(FILE *inFilePtr) {
-  char label[MAXLINELENGTH], opcode[MAXLINELENGTH], arg0[MAXLINELENGTH],
-      arg1[MAXLINELENGTH], arg2[MAXLINELENGTH];
-  int fill_section_started = 0;
-  int address_of_first_fill = 0;
-  rewind(inFilePtr);
-
-  for (int address = 0;
-       readAndParse(inFilePtr, label, opcode, arg0, arg1, arg2); ++address) {
-    // Check if we've encountered a .fill directive
-    if (!strcmp(opcode, ".fill")) {
-      if (!fill_section_started) {
-        fill_section_started = 1;
-        address_of_first_fill = address;
-      }
-    } else {
-      // Non-.fill instruction found
-      if (fill_section_started) {
-        printf("Invalid Assembly: non-.fill instruction \"%s\" at address %d "
-               "after .fill at address %d\n",
-               opcode, address, address_of_first_fill);
-        exit(2);
-      }
-    }
-  }
-  rewind(inFilePtr);
-}
-
 /*
  * Read and parse a line of the assembly-language file.  Fields are returned
  * in label, opcode, arg0, arg1, arg2 (these strings must have memory already
@@ -514,4 +484,34 @@ static inline int isNumber(char *string) {
 // Prints a machine code word in the proper hex format to the file
 static inline void printHexToFile(FILE *outFilePtr, int word) {
   fprintf(outFilePtr, "0x%08X\n", word);
+}
+
+// Exits 2 if file contains a non-.fill instruction after the first .fill
+// directive. Note calling this function rewinds inFilePtr.
+static void checkForInstructionsAfterFill(FILE *inFilePtr) {
+  char label[MAXLINELENGTH], opcode[MAXLINELENGTH], arg0[MAXLINELENGTH],
+      arg1[MAXLINELENGTH], arg2[MAXLINELENGTH];
+  int fill_section_started = 0;
+  int address_of_first_fill = 0;
+  rewind(inFilePtr);
+
+  for (int address = 0;
+       readAndParse(inFilePtr, label, opcode, arg0, arg1, arg2); ++address) {
+    // Check if we've encountered a .fill directive
+    if (!strcmp(opcode, ".fill")) {
+      if (!fill_section_started) {
+        fill_section_started = 1;
+        address_of_first_fill = address;
+      }
+    } else {
+      // Non-.fill instruction found
+      if (fill_section_started) {
+        printf("Invalid Assembly: non-.fill instruction \"%s\" at address %d "
+               "after .fill at address %d\n",
+               opcode, address, address_of_first_fill);
+        exit(2);
+      }
+    }
+  }
+  rewind(inFilePtr);
 }
